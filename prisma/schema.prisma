@@ -1,0 +1,143 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id  Int @id @default(autoincrement()) @map("id_usuario")
+  CPF String @unique
+  email String @unique
+  senha String
+  celular String @unique
+  nome String
+  sobrenome String
+  dataNascimento DateTime
+  idade Int
+
+  dentista Dentista?
+  paciente Paciente?
+  fotoPerfil FotoPerfil?
+
+}
+
+model Endereco {
+  id Int @id @default(autoincrement()) @map("id_endereco")
+  estado String
+  cidade String
+  bairro String
+  rua String
+  numero Int
+  complemento String
+  
+  dentistas Dentista[]
+}
+
+model FormacaoAcademica {
+  id Int @id @default(autoincrement()) @map("id_formacao")
+  instituto String
+  formacao String
+  especializacao String
+  dataInicio DateTime
+  dataTermino DateTime
+
+  dentistas Dentista[]
+}
+
+model Dentista {
+  id Int @id @default(autoincrement()) @map("id_dentista")
+
+  usuarioId Int @unique @map("id_usuario")
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  enderecoId Int @map("id_endereco")
+  endereco Endereco @relation(fields: [enderecoId], references: [id])
+
+  formacaoId Int @map("id_formacao")
+  formacao FormacaoAcademica @relation(fields: [formacaoId], references: [id])
+
+  postagens Postagem[]
+  consultas Consulta[]
+}
+
+model Convenio {
+  id Int @id @default(autoincrement()) @map("id_convenio")
+  nomeOperadora String
+  numeroCarteirinha String
+
+  pacientes Paciente[]
+}
+
+model Paciente {
+  id Int @id @default(autoincrement()) @map("id_paciente")
+
+  usuarioId Int @unique @map("id_usuario")
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  convenioId Int @map("id_convenio")
+  convenio Convenio @relation(fields: [convenioId], references: [id])
+
+  RG String @unique
+
+  consultas Consulta[]
+  notificacoes Notificacao[]
+}
+
+model FotoPerfil {
+  id Int @id @default(autoincrement()) @map("id_foto_perfil")
+
+  usuarioId Int @unique @map("id_usuario")
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  urlFotoPerfil String
+  idCloudinary String
+
+}
+
+model Postagem {
+  id Int @id @default(autoincrement()) @map("id_postagem")
+
+  dentistaId Int @map("id_dentista")
+  dentista Dentista @relation(fields: [dentistaId], references: [id])
+
+  titulo String
+  texto String
+  tipoPostagem String
+  destinatario String
+
+  notificacao Notificacao[]
+}
+
+model Consulta {
+  id Int @id @default(autoincrement()) @map("id_consulta")
+
+  dentistaId Int @map("id_dentista")
+  dentista Dentista @relation(fields: [dentistaId], references: [id])
+
+  pacienteId Int @map("id_paciente")
+  paciente Paciente @relation(fields: [pacienteId], references: [id])
+
+  dataEHora DateTime
+  descricaoPaciente String
+  documento String
+  tipoConsulta String
+}
+
+model Notificacao {
+  id Int @id @default(autoincrement()) @map("id_notificacao")
+
+  postagemId Int @map("id_postagem")
+  postagem Postagem @relation(fields: [postagemId], references: [id])
+
+  pacientes Paciente[]
+}
